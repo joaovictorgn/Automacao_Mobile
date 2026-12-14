@@ -1,6 +1,3 @@
-# Gera o APK do app na nuvem do GitHub (não precisa instalar nada no computador).
-# Como usar: aba "Actions" > "Gerar APK" > "Run workflow". Quando terminar, baixe o APK
-# na seção "Artifacts" no fim da página da execução.
 name: Gerar APK
 
 on:
@@ -14,6 +11,24 @@ jobs:
       - name: Baixar o código
         uses: actions/checkout@v4
 
+      - name: Achar a pasta do projeto
+        id: projeto
+        run: |
+          echo "Arquivos do repositório:"
+          find . -maxdepth 3 -not -path './.git/*' -not -path './.git' | sort
+          alvo=$(find . -name pyproject.toml -not -path './.git/*' | head -n 1)
+          if [ -z "$alvo" ]; then
+            echo "::error::pyproject.toml não encontrado. Envie o CONTEÚDO da pasta Automacao_Mobile para o repositório."
+            exit 1
+          fi
+          pasta=$(dirname "$alvo")
+          if [ ! -f "$pasta/src/main.py" ]; then
+            echo "::error::src/main.py não encontrado em $pasta. A pasta src do projeto não foi enviada."
+            exit 1
+          fi
+          echo "Projeto em: $pasta"
+          echo "pasta=$pasta" >> "$GITHUB_OUTPUT"
+
       - name: Instalar o Python
         uses: actions/setup-python@v5
         with:
@@ -22,13 +37,14 @@ jobs:
       - name: Instalar o Flet
         run: pip install flet-cli==1.1.4 flet==1.1.4
 
-      - name: Gerar o APK (a primeira vez demora; o Flet baixa o Flutter e o Android SDK)
+      - name: Gerar o APK
+        working-directory: ${{ steps.projeto.outputs.pasta }}
         run: flet build apk --yes --no-rich-output --verbose
 
       - name: Guardar o APK para download
         uses: actions/upload-artifact@v4
         with:
           name: apk-automacao-estudita
-          path: build/apk/*.apk
+          path: ${{ steps.projeto.outputs.pasta }}/build/apk/*.apk
           if-no-files-found: error
           retention-days: 14
