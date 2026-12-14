@@ -1,0 +1,18 @@
+[project]
+name = "automacao-estudita"
+version = "1.0.0"
+description = "Automação de Mensagens - Escola Estudita (Android)"
+requires-python = ">=3.10"
+dependencies = [
+    "flet==1.1.4",
+    "telethon==1.46.0",
+]
+
+[tool.flet]
+org = "br.com.estudita"
+product = "Automação Estudita"
+company = "Escola Estudita"
+copyright = "Copyright (C) 2026 Escola Estudita"
+
+[tool.flet.app]
+path = "src"
